@@ -13,15 +13,9 @@ jobs:
   rankings:
     runs-on: ubuntu-latest
     steps:
-      - id: generate-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.GH_CLIENT_ID }}
-          private-key: ${{ secrets.GH_PRIVATE_KEY }}
-
       - uses: actions/checkout@v7
         with:
-          token: ${{ steps.generate-token.outputs.token }}
+          persist-credentials: false
 
       - uses: actions/setup-go@v7
         with:
@@ -32,7 +26,7 @@ jobs:
       - name: Create pull request
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ steps.generate-token.outputs.token }}
+          token: ${{ secrets.BOT_TOKEN }}
           branch: rankings
           delete-branch: true
           labels: automerge
@@ -40,5 +34,5 @@ jobs:
           commit-message: 'readme: refresh rankings table'
           title: 'readme: refresh rankings table'
           body: beep boop beep boop, I've refreshed the rankings table
-          author: dylan-botler[bot] <230545208+dylan-botler[bot]@users.noreply.github.com>
-          committer: dylan-botler[bot] <230545208+dylan-botler[bot]@users.noreply.github.com>
+          author: dylanbotler <374617919+dylanbotler@users.noreply.github.com>
+          committer: dylanbotler <374617919+dylanbotler@users.noreply.github.com>
