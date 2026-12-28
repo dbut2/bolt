@@ -92,7 +92,7 @@ var sites = []site{
 
 const heading = "Robots / programmatic solvers"
 
-var rowRE = regexp.MustCompile(`(?s)<tr><td[^>]*>(\d+)\.</td><td class="nick"[^>]*>(?:<b>)?([^<]+).*?<td align="right">(?:<b>)?(\d\d:\d\d\.\d+)`)
+var rowRE = regexp.MustCompile(`(?s)<tr><td[^>]*>(\d+)\.</td><td class="nick[^"]*"[^>]*>(?:<span[^>]*>)?(?:<b>)?([^<]+).*?<td align="right">(?:<b>)?([\d:]+\.\d+)`)
 
 type entry struct {
 	rank int
@@ -117,7 +117,10 @@ func robots(url string) ([]entry, error) {
 		return nil, err
 	}
 
-	html := string(body)
+	return parseRobots(string(body))
+}
+
+func parseRobots(html string) ([]entry, error) {
 	start := strings.Index(html, heading)
 	if start == -1 {
 		return nil, fmt.Errorf("no robots section on page")
@@ -131,6 +134,9 @@ func robots(url string) ([]entry, error) {
 	for _, m := range rowRE.FindAllStringSubmatch(section, -1) {
 		rank, _ := strconv.Atoi(m[1])
 		entries = append(entries, entry{rank, strings.TrimSpace(m[2]), m[3]})
+	}
+	if rows := strings.Count(section, "<tr><td"); len(entries) != rows {
+		return nil, fmt.Errorf("read %d of %d rows, the page layout may have changed", len(entries), rows)
 	}
 	return entries, nil
 }
@@ -155,8 +161,8 @@ func main() {
 			puzzle := fmt.Sprintf("[%s %s](%s)", s.family, v.label, url)
 			entries, err := robots(url)
 			if err != nil {
-				rows = append(rows, [4]string{puzzle, "⚠️ error", err.Error(), ""})
-				continue
+				fmt.Fprintf(os.Stderr, "%s: %v\n", url, err)
+				os.Exit(1)
 			}
 
 			leader := "—"
