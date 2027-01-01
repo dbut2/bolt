@@ -20,7 +20,7 @@ permissions: {}
 
 jobs:
   submit:
-    if: github.actor != 'dylanbotler'
+    if: github.actor != 'dylan-botler[bot]'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -29,10 +29,19 @@ jobs:
         with:
           path: bolt
 
+      - name: Generate token
+        id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GH_CLIENT_ID }}
+          private-key: ${{ secrets.GH_PRIVATE_KEY }}
+          repositories: nimbus
+          permission-contents: read
+
       - uses: actions/checkout@v7
         with:
           repository: dbut2/nimbus
-          token: ${{ secrets.BOT_TOKEN }}
+          token: ${{ steps.token.outputs.token }}
           persist-credentials: false
           path: nimbus
 
